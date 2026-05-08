@@ -1,4 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace Hospital_Management.Models
 {
     public class Patient
@@ -15,5 +17,11 @@ namespace Hospital_Management.Models
 
         [Required]
         public string Contact { get; set; }
+
+        // LINK PATIENT WITH USER
+        [ForeignKey("User")]
+        public int UserId { get; set; }
+
+        public User? User { get; set; }
     }
 }

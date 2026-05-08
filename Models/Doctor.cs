@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
+
 namespace Hospital_Management.Models
 {
     public class Doctor
@@ -12,6 +14,11 @@ namespace Hospital_Management.Models
         [Required]
         public string Specialization { get; set; }
 
-        public string Availability { get; set; }
+        // ✅ Professional approach
+        [Required]
+        public TimeSpan StartTime { get; set; }
+
+        [Required]
+        public TimeSpan EndTime { get; set; }
     }
 }

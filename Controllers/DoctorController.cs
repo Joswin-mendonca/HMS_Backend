@@ -1,13 +1,12 @@
 ﻿using Hospital_Management.Data;
 using Hospital_Management.DTOs;
 using Hospital_Management.Models;
+
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Hospital_Management.Controllers
 {
-    
     [ApiController]
     [Route("api/doctors")]
     public class DoctorController : ControllerBase
@@ -18,6 +17,8 @@ namespace Hospital_Management.Controllers
         {
             _context = context;
         }
+
+        // ADMIN ONLY
         [Authorize(Roles = "Admin")]
         [HttpPost]
         public IActionResult AddDoctor(DoctorDto dto)
@@ -26,19 +27,40 @@ namespace Hospital_Management.Controllers
             {
                 Name = dto.Name,
                 Specialization = dto.Specialization,
-                Availability = dto.Availability
+                StartTime = dto.StartTime,
+                EndTime = dto.EndTime
             };
 
             _context.Doctors.Add(doctor);
+
             _context.SaveChanges();
 
             return Ok(doctor);
         }
-        [Authorize]
+
+        // ADMIN + PATIENT + DOCTOR
+        [Authorize(Roles = "Admin,Doctor,Patient")]
         [HttpGet]
         public IActionResult GetDoctors()
         {
             return Ok(_context.Doctors.ToList());
+        }
+
+        // ADMIN ONLY
+        [Authorize(Roles = "Admin")]
+        [HttpDelete("{id}")]
+        public IActionResult DeleteDoctor(int id)
+        {
+            var doctor = _context.Doctors.Find(id);
+
+            if (doctor == null)
+                return NotFound("Doctor not found");
+
+            _context.Doctors.Remove(doctor);
+
+            _context.SaveChanges();
+
+            return Ok("Doctor deleted successfully");
         }
     }
 }

@@ -22,6 +22,7 @@ public class AuthController : ControllerBase
         var user = new User
         {
             Username = dto.Username,
+            Email = dto.Email,
             Password = dto.Password,
             Role = dto.Role
         };
@@ -35,14 +36,20 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public IActionResult Login(UserLoginDto dto)
     {
-        var user = _context.Users
-            .FirstOrDefault(x => x.Username == dto.Username && x.Password == dto.Password);
+        var user = _context.Users.FirstOrDefault(x =>
+            x.Username == dto.Username &&
+            x.Password == dto.Password);
 
         if (user == null)
-            return Unauthorized("Invalid credentials");
+            return Unauthorized();
 
         var token = _jwt.GenerateToken(user);
 
-        return Ok(token);
+        return Ok(new
+        {
+            token = token,
+            role = user.Role,
+            userId = user.Id
+        });
     }
 }
